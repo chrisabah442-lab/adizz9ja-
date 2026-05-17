@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>adizz9ja</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="notification-pop" class="toast-notification" style="display:none;"></div>
+
+    <div id="auth-container">
+        <h1 class="brand-logo">adizz9ja</h1>
+        <input type="email" id="email" placeholder="Email Address">
+        <input type="password" id="password" placeholder="Password">
+        <button id="btn-login">Log In</button>
+        <button id="btn-signup">Create New Account</button>
+        <div class="divider">OR</div>
+        <button id="btn-google">🌐 Connect with Google</button>
+    </div>
+
+    <div id="app-container" style="display:none;">
+        <header>
+            <button id="menu-trigger" onclick="toggleSidebar()">☰</button>
+            <span class="app-title">adizz9ja</span>
+            <button id="btn-logout">Logout</button>
+        </header>
+
+        <div id="sidebar-drawer" class="drawer" style="display:none;">
+            <div class="drawer-header"><h3>Menu</h3></div>
+            <button onclick="switchTab('profile-tab')">👤 My Profile Page</button>
+            <button onclick="switchTab('your-groups-tab')">👑 Manage My Groups</button>
+            <button onclick="switchTab('joined-groups-tab')">👥 Browse & Join Groups</button>
+        </div>
+
+        <div class="search-wrapper">
+            <input type="text" id="global-search-input" onkeyup="executeGlobalSearch()" placeholder="Search people, posts, or groups...">
+        </div>
+
+        <div class="nav-bar">
+            <button onclick="switchTab('feed-tab')">🏠 Feed</button>
+            <button onclick="switchTab('chat-tab')">💬 Chat Contacts</button>
+            <button onclick="switchTab('explore-tab')">🔍 Directory</button>
+            <button onclick="switchTab('settings-tab')">⚙️ Settings</button>
+        </div>
+
+        <div id="feed-tab" class="tab-content">
+            <h4>Stories</h4>
+            <div class="stories-wrapper">
+                <div class="story-card add-story" onclick="addNewStory()">＋<br>Add Story</div>
+                <div id="stories-area" class="stories-row"></div>
+            </div>
+
+            <div class="panel-box">
+                <textarea id="post-text" placeholder="What's on your mind?"></textarea>
+                <input type="text" id="post-media-url" placeholder="Paste Photo or Video Link (Optional)">
+                <select id="post-type">
+                    <option value="image">Post contains Image/Text</option>
+                    <option value="video">Post contains Video Clip</option>
+                </select>
+                <button id="btn-post">Post to Feed</button>
+            </div>
+            <div id="feed"></div>
+        </div>
+
+        <div id="chat-tab" class="tab-content" style="display:none;">
+            <div class="panel-box">
+                <h3>💬 Following List (Contacts)</h3>
+                <p class="section-subtitle">Select a contact below to message or call them directly</p>
+                <div id="chat-contacts-list"></div>
+
+                <div id="active-chat-window" style="display:none; margin-top:20px; border-top:2px solid #eee; padding-top:15px;">
+                    <h4 id="active-chat-target-name">Chatting with...</h4>
+                    <div class="call-controls">
+                        <button id="btn-voice-call" onclick="requestPermissionsAndCall('voice')">📞 Voice Call</button>
+                        <button id="btn-video-call" onclick="requestPermissionsAndCall('video')">📹 Video Call</button>
+                    </div>
+
+                    <div id="video-grid" style="display:none;">
+                        <div class="video-container"><label>Your Preview</label><video id="local-video" autoplay playsinline muted></video></div>
+                        <div class="video-container"><label>Remote Stream</label><video id="remote-video" autoplay playsinline></video></div>
+                        <button onclick="terminateMediaCall()" style="background:#d93025; color:white; margin-top:10px;">Hang Up</button>
+                    </div>
+
+                    <div id="chat-messages" class="scroll-box"></div>
+                    <div class="input-row">
+                        <input type="text" id="chat-input" placeholder="Type private message...">
+                        <button id="btn-send-chat">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="explore-tab" class="tab-content" style="display:none;">
+            <div class="panel-box">
+                <h3>👥 App Members Directory</h3>
+                <div id="users-directory-list"></div>
+            </div>
+        </div>
+
+        <div id="settings-tab" class="tab-content" style="display:none;">
+            <div class="panel-box">
+                <h3>⚙️ Profile & Name Settings</h3>
+                <label><strong>Update Your Display Name / Username:</strong></label>
+                <input type="text" id="settings-username" placeholder="Enter full name">
+                <label><strong>Update Profile Image Link:</strong></label>
+                <input type="text" id="settings-avatar-url" placeholder="Paste picture link">
+                <button onclick="saveUserProfileSettings()" style="background-color: #d93025; color: white;">Save Changes</button>
+            </div>
+        </div>
+
+        <div id="profile-tab" class="tab-content" style="display:none;">
+            <div class="panel-box" id="my-profile-page-view"></div>
+        </div>
+
+        <div id="your-groups-tab" class="tab-content" style="display:none;">
+            <div class="panel-box">
+                <h3>👑 Create a Group Space</h3>
+                <input type="text" id="new-group-name" placeholder="Enter group name">
+                <button onclick="createNewCommunityGroup()" style="background-color: #34a853; color:white;">Create Group</button>
+                <h4>Your Created Communities</h4>
+                <div id="my-groups-list"></div>
+            </div>
+        </div>
+
+        <div id="joined-groups-tab" class="tab-content" style="display:none;">
+            <div class="panel-box">
+                <h3>👥 Communities Directory</h3>
+                <div id="all-groups-directory"></div>
+                
+                <div id="active-group-wall" style="display:none; margin-top:20px; border-top:3px solid #34a853; padding-top:15px;">
+                    <h3 id="active-group-title">Group Wall</h3>
+                    <div class="panel-box" style="background:#f9f9f9;">
+                        <h5>Publish to Group Wall</h5>
+                        <textarea id="group-post-text" placeholder="Share something with this group..."></textarea>
+                        <button onclick="submitPostToActiveGroup()" style="background:#34a853; color:white;">Post to Group</button>
+                    </div>
+                    <div id="group-posts-feed"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    
+    <script src="app.js"></script>
+</body>
+</html>
